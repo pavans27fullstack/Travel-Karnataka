@@ -60,15 +60,26 @@ const BookingStatus = () => {
   };
 
   const handleUpdate = async () => {
+    const travelersNum = parseInt(editForm.travelers, 10);
+    if (isNaN(travelersNum) || travelersNum < 1) {
+      toast.error('Number of travelers must be a positive integer.');
+      return;
+    }
+    if (!editForm.specialRequests.trim()) {
+      toast.error('Special requests cannot be empty.');
+      return;
+    }
+
     try {
       const token = localStorage.getItem('token');
-      await axios.put(`http://localhost:4000/bookings/${editingBooking}`, editForm, {
+      const updatedForm = { ...editForm, travelers: travelersNum };
+      await axios.put(`http://localhost:4000/bookings/${editingBooking}`, updatedForm, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
       setBookings(bookings.map(booking =>
         booking._id === editingBooking
-          ? { ...booking, ...editForm }
+          ? { ...booking, ...updatedForm }
           : booking
       ));
 
@@ -208,8 +219,8 @@ const BookingStatus = () => {
 
                     {booking.specialRequests && (
                       <div>
-                        <p className="text-sm opacity-70 mb-1">Special Requests</p>
-                        <p className="text-sm bg-gray-100 dark:bg-gray-700 p-2 rounded">{booking.specialRequests}</p>
+                        <p className="text-sm opacity-70 mb-1 ">Special Requests</p>
+                        <p className={`text-sm p-2 rounded ${darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-black'}`}>{booking.specialRequests}</p>
                       </div>
                     )}
                   </div>
@@ -220,10 +231,11 @@ const BookingStatus = () => {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="mt-4 p-4 border rounded-lg bg-gray-50 dark:bg-gray-700"
+                      className={`mt-4 p-4 border rounded-lg ${!darkMode ? 'bg-gray-50' : 'bg-gray-900'}`}
+
                     >
-                      <h4 className="font-semibold mb-3">Edit Booking</h4>
-                      <div className="space-y-3">
+                      <h4 className={`font-semibold mb-3 ${ !darkMode ? 'text-black':'text-white'}`}>Edit Booking</h4>
+                      <div className={`space-y-3 ${ !darkMode ? 'text-black':'text-white'} `}>
                         <div>
                           <label className="block text-sm font-medium mb-1">Number of Travelers</label>
                           <input
@@ -235,7 +247,7 @@ const BookingStatus = () => {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium mb-1">Special Requests</label>
+                          <label className={`block text-sm font-medium mb-1${ !darkMode ? 'text-black':'text-white'}`}>Special Requests</label>
                           <textarea
                             value={editForm.specialRequests}
                             onChange={(e) => setEditForm({...editForm, specialRequests: e.target.value})}

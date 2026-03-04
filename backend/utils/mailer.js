@@ -3,15 +3,7 @@ import dotenv from 'dotenv';
 
 dotenv.config({quiet: true});
 
-// Create transporter
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  secure: true, // true for 465, false for other ports
-  auth: {
-    user: process.env.EMAIL_USER ,
-    pass: process.env.EMAIL_PASS ,
-  }
-});
+
 // Send booking confirmation email
 export const sendBookingConfirmationEmail = async (to, bookingDetails) => {
   const mailOptions = {
